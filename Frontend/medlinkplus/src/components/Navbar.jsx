@@ -1,19 +1,21 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import Logo from "../../public/Logo.jpg";
-import Profilepic from "../../public/Profilepic.png";
-import dropdown from "../../public/dropdown_icon.svg";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
 import { useCart } from "../context/CartContext";
+import { Menu, X, ShoppingCart, Search, User, ChevronDown, LogOut, LayoutDashboard, Calendar, FileText } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 function Navbar() {
-  const [sticky, setSticky] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const dropdownRef = useRef(null);
 
   const { token, setToken, userData } = useContext(AppContext);
   const { cartItemCount, clearCart } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const logout = () => {
     setToken(false);
@@ -24,7 +26,7 @@ function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setSticky(window.scrollY > 0);
+      setScrolled(window.scrollY > 20);
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -33,220 +35,198 @@ function Navbar() {
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setShowMenu(false);
+        setShowProfileMenu(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const navItems = (
-    <>
-      <li>
-        <a href="/" className="text-lg">
-          Home
-        </a>
-      </li>
-      <li>
-        <a href="/contact" className="text-lg">
-          Contact Us
-        </a>
-      </li>
-      <li>
-        <a href="/about" className="text-lg">
-          About Us
-        </a>
-      </li>
-      <li>
-        <a href="/hospital" className="text-lg">
-          Hospitals
-        </a>
-      </li>
-      <li>
-        <a href="/consultdoctor" className="text-lg">
-          Consult Doctors
-        </a>
-      </li>
-      <li>
-        <a href="/medicines" className="text-lg">
-          Medicines
-        </a>
-      </li>
-      <li>
-        <a href="/faq" className="text-lg">
-          FAQ
-        </a>
-      </li>
-    </>
-  );
+  // Close mobile menu on route change
+  useEffect(() => {
+    setShowMenu(false);
+  }, [location]);
+
+  const navLinks = [
+    { name: "Home", path: "/" },
+    { name: "Services", path: "/ourservices" },
+    { name: "Hospitals", path: "/hospital" },
+    { name: "Consult", path: "/consultdoctor" },
+    { name: "Medicines", path: "/medicines" },
+    { name: "FAQ", path: "/faq" },
+  ];
 
   return (
-    <div
-      className={`w-full left-0 right-0 z-50 ${
-        sticky
-          ? "sticky-navbar shadow-md bg-base-400 duration-300 transition-all ease-in-out"
-          : ""
-      }`}
-    >
-      <div className="navbar max-w-screen-2xl mx-auto px-4 w-full">
-        <div className="navbar-start">
-          {/* Mobile Menu */}
-          <div className="dropdown">
-            <div
-              tabIndex={0}
-              role="button"
-              className="btn btn-ghost lg:hidden"
-              onClick={() => setShowMenu(!showMenu)}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M4 6h16M4 12h8m-8 6h16"
-                />
-              </svg>
-            </div>
-            {showMenu && (
-              <ul
-                tabIndex={0}
-                className="menu menu-sm dropdown-content bg-white rounded-box z-10 mt-3 w-52 p-2 shadow"
-              >
-                {navItems}
-              </ul>
-            )}
-          </div>
+    <>
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.5 }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "glass-nav py-3 h-20" : "bg-transparent py-5 h-24"
+          }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
 
           {/* Logo */}
-          <img
-            onClick={() => navigate("/")}
-            src={Logo}
-            className="h-12 w-auto object-contain cursor-pointer "
-            alt="Logo"
-          />
-        </div>
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate("/")}>
+            <img src={Logo} alt="MedLinkPlus" className="h-10 w-auto rounded-lg shadow-sm" />
+            <span className={`text-2xl font-bold tracking-tight ${scrolled ? 'text-gray-800' : 'text-gray-900'}`}>
+              MedLink<span className="text-[#1c7856]">Plus</span>
+            </span>
+          </div>
 
-        {/* Desktop Nav Items */}
-        <div className="navbar-center hidden lg:flex">
-          <ul className="menu menu-horizontal px-1">{navItems}</ul>
-        </div>
+          {/* Desktop Nav */}
+          <div className="hidden lg:flex items-center space-x-8">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                to={link.path}
+                className="text-gray-700 hover:text-[#1c7856] font-medium text-base transition-colors relative group"
+              >
+                {link.name}
+                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#1c7856] transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left" />
+              </Link>
+            ))}
+          </div>
 
-        {/* Right Side */}
-        <div className="navbar-end gap-4">
-          {/* Cart Icon */}
-          <div className="relative">
-            <Link to="/cart" className="btn btn-ghost btn-circle">
-              <div className="indicator">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                {cartItemCount > 0 && (
-                  <span className="badge badge-sm indicator-item bg-[#1c7856] text-white border-0">
-                    {cartItemCount}
-                  </span>
-                )}
-              </div>
+          {/* Right Actions */}
+          <div className="flex items-center gap-4">
+
+            {/* Search (Desktop) */}
+            <div className="hidden md:flex items-center bg-white/50 backdrop-blur-sm border border-gray-200 rounded-full px-3 py-1.5 focus-within:ring-2 ring-[#1c7856]/50 transition-all">
+              <Search className="w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search..."
+                className="bg-transparent border-none outline-none text-sm ml-2 w-24 focus:w-40 transition-all text-gray-700 placeholder-gray-400"
+              />
+            </div>
+
+            {/* Cart */}
+            <Link to="/cart" className="relative p-2 hover:bg-gray-100/50 rounded-full transition-colors group">
+              <ShoppingCart className="w-6 h-6 text-gray-700 group-hover:text-[#1c7856] transition-colors" />
+              {cartItemCount > 0 && (
+                <span className="absolute top-0 right-0 h-5 w-5 flex items-center justify-center bg-[#1c7856] text-white text-xs font-bold rounded-full shadow-md animate-bounce">
+                  {cartItemCount}
+                </span>
+              )}
             </Link>
-          </div>
 
-          {/* Search */}
-          <div className="hidden md:block">
-            <label className="px-3 py-2 border rounded-md input">
-              <svg
-                className="h-[1em] opacity-50"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-              >
-                <g
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  strokeWidth="2.5"
-                  fill="none"
-                  stroke="currentColor"
-                >
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <path d="m21 21-4.3-4.3"></path>
-                </g>
-              </svg>
-              <input type="search" required placeholder="Search" />
-            </label>
-          </div>
-
-          {/* Profile/Login Dropdown */}
-          <div ref={dropdownRef}>
-            {token && userData  ? (
-              <div className="relative">
+            {/* Profile Dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              {token && userData ? (
                 <div
-                  className="flex items-center gap-2 cursor-pointer"
-                  onClick={() => setShowMenu((prev) => !prev)}
+                  className="flex items-center gap-2 cursor-pointer p-1 pr-2 rounded-full hover:bg-white/50 transition-all border border-transparent hover:border-gray-200"
+                  onClick={() => setShowProfileMenu(!showProfileMenu)}
                 >
-                  <img
-                    className="w-10 rounded-full"
-                    src={userData.image}
-                    alt="Profile"
-                  />
-                  <img className="w-3" src={dropdown} alt="Dropdown Icon" />
+                  <img src={userData.image} alt="Profile" className="w-8 h-8 rounded-full object-cover border border-gray-200" />
+                  <ChevronDown className={`w-4 h-4 text-gray-600 transition-transform ${showProfileMenu ? 'rotate-180' : ''}`} />
                 </div>
+              ) : (
+                <button
+                  onClick={() => navigate("/login")}
+                  className="bg-[#1c7856] text-white px-5 py-2 rounded-full font-medium hover:bg-[#155d43] hover:shadow-lg hover:-translate-y-0.5 transition-all text-sm"
+                >
+                  Login
+                </button>
+              )}
 
-                {showMenu && (
-                  <div className="absolute top-full right-0 mt-2 flex flex-col gap-4 p-4 min-w-48 bg-stone-100 text-base font-medium text-gray-700 rounded shadow-lg z-50 transition duration-300">
-                    <p
-                      className="cursor-pointer hover:text-green-600"
-                      onClick={() => {
-                        navigate("/myprofile");
-                        setShowMenu(false);
-                      }}
-                    >
-                      My Profile
-                    </p>
-                    <p
-                      className="cursor-pointer hover:text-green-600"
-                      onClick={() => {
-                        navigate("/userappoint");
-                        setShowMenu(false);
-                      }}
-                    >
-                      My Appointments
-                    </p>
-                    <p
-                      className="cursor-pointer hover:text-blue-600"
-                      onClick={() => {
-                        navigate("/dashboard");
-                        setShowMenu(false);
-                      }}
-                    >
-                      Dashboard
-                    </p>
-                    <p
-                      className="cursor-pointer hover:text-red-500"
-                      onClick={() => {
-                        logout();
-                        setShowMenu(false);
-                      }}
-                    >
-                      Logout
-                    </p>
-                  </div>
+              <AnimatePresence>
+                {showProfileMenu && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    className="absolute right-0 mt-2 w-56 glass-panel rounded-xl shadow-xl py-2 overflow-hidden"
+                  >
+                    <div className="px-4 py-3 border-b border-gray-100">
+                      <p className="text-sm font-semibold text-gray-800">Hello, Patient</p>
+                      <p className="text-xs text-gray-500 truncate">user@example.com</p>
+                    </div>
+                    <div className="py-1">
+                      <Link to="/myprofile" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50/50 hover:text-[#1c7856] transition-colors">
+                        <User className="w-4 h-4" /> My Profile
+                      </Link>
+                      <Link to="/userappoint" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50/50 hover:text-[#1c7856] transition-colors">
+                        <Calendar className="w-4 h-4" /> My Appointments
+                      </Link>
+                      <Link to="/dashboard" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50/50 hover:text-[#1c7856] transition-colors">
+                        <LayoutDashboard className="w-4 h-4" /> Dashboard
+                      </Link>
+                    </div>
+                    <div className="border-t border-gray-100 pt-1">
+                      <button onClick={logout} className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50/50 transition-colors text-left">
+                        <LogOut className="w-4 h-4" /> Logout
+                      </button>
+                    </div>
+                  </motion.div>
                 )}
-              </div>
-            ) : (
-              <button
-                className="bg-[#1c7856] text-white px-3 py-2 rounded-lg hover:bg-green-700 cursor-pointer duration-300"
-                onClick={() => navigate("/login")}
-              >
-                Login
-              </button>
-            )}
+              </AnimatePresence>
+            </div>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              className="lg:hidden p-2 text-gray-700"
+              onClick={() => setShowMenu(true)}
+            >
+              <Menu className="w-6 h-6" />
+            </button>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.nav>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {showMenu && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowMenu(false)}
+              className="fixed inset-0 bg-black/20 backdrop-blur-sm z-50 lg:hidden"
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="fixed top-0 right-0 bottom-0 w-64 bg-white/90 glass-panel shadow-2xl z-[51] lg:hidden p-6 flex flex-col"
+            >
+              <div className="flex justify-between items-center mb-8">
+                <span className="text-xl font-bold text-[#1c7856]">Menu</span>
+                <button onClick={() => setShowMenu(false)} className="p-1 rounded-full hover:bg-gray-100">
+                  <X className="w-6 h-6 text-gray-500" />
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-4">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.name}
+                    to={link.path}
+                    className="text-lg font-medium text-gray-700 hover:text-[#1c7856] hover:translate-x-1 transition-all"
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="mt-auto pt-8 border-t border-gray-200">
+                {!token && (
+                  <button
+                    onClick={() => navigate("/login")}
+                    className="w-full bg-[#1c7856] text-white py-3 rounded-lg font-semibold shadow-lg hover:bg-[#155d43] transition-all"
+                  >
+                    Login / Sign Up
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
 

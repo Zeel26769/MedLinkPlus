@@ -1,66 +1,91 @@
 import React from "react";
-import Bodybanner from "../../public/Bodybanner.png";
-import Login from "./Login";
+import Hero3D from "./Hero3D";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ArrowRight, CheckCircle } from "lucide-react";
 
 function Body() {
   const navigate = useNavigate();
+
+  const fadeInUp = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6 } }
+  };
+
   return (
-    <>
-      <div className="max w-screen-2xl container mx-auto md:px-20 px-4 flex flex-col md:flex-row my-25">
-        <div className="w-full order-2 md:order-1 md:w-1/2 mt-10 md:mt-20 ">
-          <div className="space-y-6">
-            <h1 className="text-5xl">
-              Transforming <span className="text-[#54bd95]">Healthcare</span>{" "}
-              <br />
-              Through <span className="text-[#54bd95]">Technology</span>
-            </h1>
-            <p className="text-2xl">
-              Seamless.Secure.Smarter <br /> Healthcare for Everyone
-            </p>
-            <label className="input validator ">
-              <svg
-                className="h-[1em] opacity-50"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-              >
-                <g
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  strokeWidth="2.5"
-                  fill="none"
-                  stroke="currentColor"
-                >
-                  <rect width="20" height="16" x="2" y="4" rx="2"></rect>
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                </g>
-              </svg>
-              <input
-                type="Enter"
-                placeholder="Enter Email to get Started"
-                required
-              />
-            </label>
-            <div className="validator-hint hidden">
-              Enter valid email address
-            </div>
-          </div>
-          <button
-            className="btn mt-3 bg-[#1c7856] text-black-bold rounded-md cursor-pointer hover:bg-green-100 duration-300"
-            onClick={() => navigate("/login")}
-          >
-            Get Started
-          </button>
-        </div>
-        <div className=" order-1 w-full md:w-1/2 ">
-          <img
-            src={Bodybanner}
-            className="w-150 h-120 mt-20 rounded-md "
-            alt=""
-          />
-        </div>
+    <div className="relative min-h-screen flex items-center pt-24 overflow-hidden">
+      {/* Background Decor */}
+      <div className="absolute top-0 left-0 w-full h-full z-0 overflow-hidden">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#1c7856] opacity-10 blur-[100px] rounded-full"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[30%] bg-[#2563eb] opacity-10 blur-[100px] rounded-full"></div>
       </div>
-    </>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10 flex flex-col md:flex-row items-center gap-10">
+
+        {/* Text Content */}
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.2 } }
+          }}
+          className="w-full md:w-1/2 space-y-8"
+        >
+          <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel text-sm font-medium text-[#1c7856]">
+            <span className="w-2 h-2 rounded-full bg-[#1c7856] animate-pulse"></span>
+            #1 Healthcare Platform
+          </motion.div>
+
+          <motion.h1 variants={fadeInUp} className="text-5xl md:text-7xl font-bold leading-tight tracking-tight">
+            Transforming <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1c7856] to-[#2563eb]">
+              Healthcare
+            </span>
+          </motion.h1>
+
+          <motion.p variants={fadeInUp} className="text-xl text-gray-600 max-w-lg leading-relaxed">
+            Experience the future of medical care. Seamless appointments, AI diagnostics, and instant pharmacy delivery—all in one premium platform.
+          </motion.p>
+
+          <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4">
+            <div className="glass-panel p-1 rounded-full flex items-center shadow-lg w-full max-w-md">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                className="bg-transparent border-none outline-none px-6 py-3 flex-1 text-gray-700 placeholder-gray-400"
+              />
+              <button
+                onClick={() => navigate("/login")}
+                className="bg-[#1c7856] text-white px-6 py-3 rounded-full hover:bg-[#155d43] transition-all font-medium flex items-center gap-2"
+              >
+                Get Started <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+
+          <motion.div variants={fadeInUp} className="flex items-center gap-6 text-sm font-semibold text-gray-500">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-[#1c7856]" /> Verified Doctors
+            </div>
+            <div className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-[#1c7856]" /> 24/7 Support
+            </div>
+          </motion.div>
+        </motion.div>
+
+        {/* 3D Visual */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, delay: 0.4 }}
+          className="w-full md:w-1/2 h-[500px] relative pointer-events-auto"
+        >
+          <div className="absolute inset-0 bg-gradient-to-tr from-[#1c7856]/5 to-[#2563eb]/5 rounded-full blur-3xl -z-10" />
+          <Hero3D />
+        </motion.div>
+      </div>
+    </div>
   );
 }
 
