@@ -26,13 +26,6 @@ const corsOptions = {
     origin: [
         process.env.FRONTEND_URL || 'http://localhost:5173',
         process.env.ADMIN_URL || 'http://localhost:5174',
-        'https://med-link-plus.vercel.app',
-        'https://medlinkplus-backend.onrender.com', // Self-check
-        // Keep legacy ones if needed, but the above covers the current user deployment
-        'https://wondrous-quokka-5bc2b7.netlify.app',
-        'https://medlinkplusadmin.netlify.app',
-        'http://localhost:3000',
-        'http://localhost:5173'
     ],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
