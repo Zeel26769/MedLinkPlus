@@ -1,5 +1,8 @@
 import React from 'react'
 import Home from './Home/Home';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import Ourservices from './components/Ourservices';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import About from './AboutUs/About';
 import Signup from './components/Signup';
@@ -38,11 +41,12 @@ function App() {
   return (
     <ChatbotProvider>
       <CartProvider>
-        <ToastContainer/>
+        <ToastContainer />
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={<Home />} />
-            <Route path='/login' element={<Login/>}/>
+            <Route path="/ourservices" element={<><Navbar /><Ourservices /><Footer /></>} />
+            <Route path='/login' element={<Login />} />
             <Route path="/about" element={<About />} />
             <Route path="/Signup" element={<Signup />} />
             <Route path="/contact" element={<Contactus />} />
@@ -52,7 +56,7 @@ function App() {
             <Route path='/consultdoctor/:speciality' element={<ConsultDoc />} />
             <Route path='/appointments/:docId' element={<Appointmentid />} />
             <Route path='/myprofile' element={<Profile />} />
-            <Route path='/userappoint' element={<UserAppoint/>}/>
+            <Route path='/userappoint' element={<UserAppoint />} />
             <Route path='/health-analytics' element={<HealthAnalytics />} />
             <Route path='/messages' element={<Messages />} />
             <Route path='/legal/terms-of-use' element={<TermsOfUse />} />
@@ -65,7 +69,7 @@ function App() {
             <Route path="/cart" element={<Cart />} />
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/medicine-orders" element={<AdminDashboard />} />
-            <Route path="*" element={<h1>404 Not Found</h1>} />     
+            <Route path="*" element={<h1>404 Not Found</h1>} />
           </Routes>
         </AnimatePresence>
         <ImageSymptomChecker />

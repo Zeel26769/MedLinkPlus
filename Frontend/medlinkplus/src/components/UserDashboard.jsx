@@ -3,6 +3,8 @@ import { AppContext } from "../context/AppContext.jsx";
 import { useNavigate, Link, useLocation } from "react-router-dom";
 import DashboardAppointments from "./DashboardAppointments";
 import MedicalRecords from "./MedicalRecords";
+import BodyScanner3D from "./BodyScanner3D";
+import SmartReport from "./SmartReport";
 import { FaUser, FaCalendar, FaFileMedical, FaHeartbeat, FaEnvelope, FaCog, FaChartLine } from "react-icons/fa";
 import { motion } from "framer-motion";
 import { Activity, Heart, Thermometer, Wind } from "lucide-react";
@@ -11,6 +13,7 @@ const UserDashboard = () => {
   const { userData, token } = useContext(AppContext);
   const navigate = useNavigate();
   const location = useLocation();
+  const [scanResults, setScanResults] = useState(null);
   const [heartRate, setHeartRate] = useState(72);
   const [pulse, setPulse] = useState(false);
 
@@ -189,6 +192,20 @@ const UserDashboard = () => {
               <div className="h-full bg-teal-400 w-[98%]"></div>
             </div>
           </motion.div>
+        </div>
+
+
+        {/* NEW SECTIONS: Smart Reports & Body Scanner */}
+        <div className="space-y-6">
+          <h2 className="text-xl font-bold text-gray-800 border-l-4 border-[#1c7856] pl-3">Interactive Health Check</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-1">
+              <BodyScanner3D onScanComplete={(symptoms) => setScanResults(symptoms)} />
+            </div>
+            <div className="lg:col-span-2">
+              <SmartReport scanResults={scanResults} />
+            </div>
+          </div>
         </div>
 
         {/* Legacy Components wrapped in glass-panel if needed, or left as is */}
